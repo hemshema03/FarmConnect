@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="fas fa-tachometer-alt text-success me-2"></i>Admin Dashboard
+            </h2>
+            <p class="text-muted mb-0">Overview of FarmConnect platform</p>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3 class="mb-1">{{ total_users }}</h3>
+                            <p class="mb-0">Total Users</p>
+                        </div>
+                        <i class="fas fa-users fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3 class="mb-1">{{ total_farmers }}</h3>
+                            <p class="mb-0">Farmers</p>
+                        </div>
+                        <i class="fas fa-user-tie fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3 class="mb-1">{{ total_consumers }}</h3>
+                            <p class="mb-0">Consumers</p>
+                        </div>
+                        <i class="fas fa-shopping-cart fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3 class="mb-1">{{ pending_farmers }}</h3>
+                            <p class="mb-0">Pending Approvals</p>
+                        </div>
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Business Metrics -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h4 class="text-success">{{ total_products }}</h4>
+                    <p class="text-muted mb-0">Products Listed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h4 class="text-success">{{ total_rentals }}</h4>
+                    <p class="text-muted mb-0">Equipment Listed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h4 class="text-success">{{ total_orders }}</h4>
+                    <p class="text-muted mb-0">Total Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h4 class="text-success">₹{{ "%.2f"|format(total_revenue) }}</h4>
+                    <p class="text-muted mb-0">Total Revenue</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Orders -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Orders</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_orders %}
+                        {% for order in recent_orders %}
+                            <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+                                <div>
+                                    <h6 class="mb-0">{{ order.product.name }}</h6>
+                                    <small class="text-muted">{{ order.consumer.name }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="fw-bold">₹{{ "%.2f"|format(order.total_price) }}</span><br>
+                                    <span class="badge bg-{{ 'success' if order.status == 'delivered' else 'warning' }}">
+                                        {{ order.status.title() }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No recent orders</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Bookings</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_bookings %}
+                        {% for booking in recent_bookings %}
+                            <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+                                <div>
+                                    <h6 class="mb-0">{{ booking.rental.machine_name }}</h6>
+                                    <small class="text-muted">{{ booking.consumer.name }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="fw-bold">₹{{ "%.2f"|format(booking.total_price) }}</span><br>
+                                    <span class="badge bg-{{ 'success' if booking.status == 'completed' else 'warning' }}">
+                                        {{ booking.status.title() }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No recent bookings</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Performers -->
+    <div class="row g-4 mt-3">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Top Products</h5>
+                </div>
+                <div class="card-body">
+                    {% if top_products %}
+                        {% for product in top_products %}
+                            <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+                                <div>
+                                    <h6 class="mb-0">{{ product.name }}</h6>
+                                    <small class="text-muted">{{ product.total_sold }} sold</small>
+                                </div>
+                                <span class="fw-bold text-success">₹{{ "%.2f"|format(product.total_revenue) }}</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No sales data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Top Farmers</h5>
+                </div>
+                <div class="card-body">
+                    {% if top_farmers %}
+                        {% for farmer in top_farmers %}
+                            <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+                                <div>
+                                    <h6 class="mb-0">{{ farmer.name }}</h6>
+                                    <small class="text-muted">Farmer</small>
+                                </div>
+                                <span class="fw-bold text-success">₹{{ "%.2f"|format(farmer.total_revenue) }}</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No sales data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mt-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-users d-block mb-1"></i>
+                                Manage Users
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{{ url_for('admin.manage_products') }}" class="btn btn-outline-success w-100">
+                                <i class="fas fa-seedling d-block mb-1"></i>
+                                Manage Products
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{{ url_for('admin.manage_rentals') }}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-tractor d-block mb-1"></i>
+                                Manage Rentals
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{{ url_for('orders.order_history') }}" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-box d-block mb-1"></i>
+                                View Orders
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{{ url_for('orders.rental_history') }}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-calendar d-block mb-1"></i>
+                                View Bookings
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{{ url_for('admin.analytics') }}" class="btn btn-outline-dark w-100">
+                                <i class="fas fa-chart-bar d-block mb-1"></i>
+                                Analytics
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

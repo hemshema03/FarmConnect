@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="fas fa-chart-bar text-success me-2"></i>Analytics Dashboard
+            </h2>
+            <p class="text-muted mb-0">Detailed insights and reports</p>
+        </div>
+    </div>
+
+    <!-- Revenue Chart -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Monthly Revenue Trend</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Product Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6 text-center">
+                            <h4 class="text-success">{{ product_stats.total_products or 0 }}</h4>
+                            <p class="text-muted mb-0">Total Products</p>
+                        </div>
+                        <div class="col-6 text-center">
+                            <h4 class="text-success">₹{{ "%.2f"|format(product_stats.avg_price or 0) }}</h4>
+                            <p class="text-muted mb-0">Average Price</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="orderStatusChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Registration Trend -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">User Registration Trend</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="userRegistrationChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Rental Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="rentalStatusChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Revenue Chart
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+const revenueData = {
+    labels: [{% for month_data in monthly_revenue %}'{{ month_data.month }}'{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+        label: 'Revenue (₹)',
+        data: [{% for month_data in monthly_revenue %}{{ month_data.revenue }}{% if not loop.last %},{% endif %}{% endfor %}],
+        borderColor: 'rgb(75, 192, 192)',
+        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+        tension: 0.1
+    }]
+};
+
+new Chart(revenueCtx, {
+    type: 'line',
+    data: revenueData,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Order Status Chart
+const orderStatusCtx = document.getElementById('orderStatusChart').getContext('2d');
+const orderStatusData = {
+    labels: [{% for status in order_status_dist %}'{{ status.status.title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+        data: [{% for status in order_status_dist %}{{ status.count }}{% if not loop.last %},{% endif %}{% endfor %}],
+        backgroundColor: [
+            '#ffc107',
+            '#17a2b8',
+            '#28a745',
+            '#dc3545'
+        ]
+    }]
+};
+
+new Chart(orderStatusCtx, {
+    type: 'doughnut',
+    data: orderStatusData,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+// User Registration Chart
+const userRegCtx = document.getElementById('userRegistrationChart').getContext('2d');
+const userRegData = {
+    labels: [{% for month_data in user_registration_trend %}'{{ month_data.month }}'{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+        label: 'New Users',
+        data: [{% for month_data in user_registration_trend %}{{ month_data.registrations }}{% if not loop.last %},{% endif %}{% endfor %}],
+        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+        borderColor: 'rgba(54, 162, 235, 1)',
+        borderWidth: 1
+    }]
+};
+
+new Chart(userRegCtx, {
+    type: 'bar',
+    data: userRegData,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Rental Status Chart
+const rentalStatusCtx = document.getElementById('rentalStatusChart').getContext('2d');
+const rentalStatusData = {
+    labels: [{% for status in rental_status_dist %}'{{ status.status.title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+        data: [{% for status in rental_status_dist %}{{ status.count }}{% if not loop.last %},{% endif %}{% endfor %}],
+        backgroundColor: [
+            '#ffc107',
+            '#17a2b8',
+            '#007bff',
+            '#28a745',
+            '#dc3545'
+        ]
+    }]
+};
+
+new Chart(rentalStatusCtx, {
+    type: 'pie',
+    data: rentalStatusData,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,5 @@
+# This file ensures that the uploads directory is tracked by git
+# and exists when the application starts up.
+# 
+# The uploads directory is used to store user-uploaded images
+# for products and equipment listings.

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Order History - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="fas fa-history text-success me-2"></i>Order History
+            </h2>
+            <p class="text-muted mb-0">
+                {% if current_user.role == 'farmer' %}
+                    Orders for your products
+                {% elif current_user.role == 'consumer' %}
+                    Your order history
+                {% else %}
+                    All system orders
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    {% if orders %}
+        <div class="row g-4">
+            {% for order in orders %}
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-2">
+                                    {% if order.product.image_path %}
+                                        <img src="{{ url_for('static', filename=order.product.image_path) }}" 
+                                             class="img-fluid rounded" style="height: 80px; object-fit: cover; width: 100%;"
+                                             alt="{{ order.product.name }}">
+                                    {% else %}
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                             style="height: 80px;">
+                                            <i class="fas fa-seedling fa-2x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="mb-1">{{ order.product.name }}</h6>
+                                    <p class="text-muted mb-1">
+                                        {% if current_user.role == 'farmer' %}
+                                            <strong>Customer:</strong> {{ order.consumer.name }}
+                                        {% else %}
+                                            <strong>Farmer:</strong> {{ order.product.farmer.name }}
+                                        {% endif %}
+                                        <br>
+                                        <strong>Quantity:</strong> {{ order.quantity }}<br>
+                                        <strong>Order ID:</strong> #{{ order.id }}
+                                    </p>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <h6 class="text-success mb-1">₹{{ "%.2f"|format(order.total_price) }}</h6>
+                                    <div class="mb-2">
+                                        {% if order.status == 'pending' %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% elif order.status == 'confirmed' %}
+                                            <span class="badge bg-info">Confirmed</span>
+                                        {% elif order.status == 'delivered' %}
+                                            <span class="badge bg-success">Delivered</span>
+                                        {% elif order.status == 'cancelled' %}
+                                            <span class="badge bg-danger">Cancelled</span>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        {% if order.payment_status == 'paid' %}
+                                            <span class="badge bg-success">Paid</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Not Paid</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <small class="text-muted">
+                                        {{ order.created_at.strftime('%b %d, %Y') }}<br>
+                                        {{ order.created_at.strftime('%I:%M %p') }}
+                                    </small>
+                                </div>
+                                <div class="col-md-2">
+                                    {% if current_user.role == 'farmer' and order.status == 'pending' %}
+                                        <form method="POST" action="{{ url_for('orders.update_order_status', order_id=order.id) }}" class="d-grid gap-1">
+                                            <button type="submit" name="status" value="confirmed" class="btn btn-success btn-sm">
+                                                <i class="fas fa-check me-1"></i>Confirm
+                                            </button>
+                                            <button type="submit" name="status" value="cancelled" class="btn btn-danger btn-sm">
+                                                <i class="fas fa-times me-1"></i>Cancel
+                                            </button>
+                                        </form>
+                                    {% elif current_user.role == 'farmer' and order.status == 'confirmed' %}
+                                        <form method="POST" action="{{ url_for('orders.update_order_status', order_id=order.id) }}" class="d-grid">
+                                            <button type="submit" name="status" value="delivered" class="btn btn-success btn-sm">
+                                                <i class="fas fa-truck me-1"></i>Mark Delivered
+                                            </button>
+                                        </form>
+                                    {% elif current_user.role == 'consumer' and order.status in ['pending', 'confirmed'] %}
+                                        <form method="POST" action="{{ url_for('orders.update_order_status', order_id=order.id) }}" class="d-grid">
+                                            <button type="submit" name="status" value="cancelled" class="btn btn-outline-danger btn-sm">
+                                                <i class="fas fa-times me-1"></i>Cancel Order
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <div class="text-center">
+                                            <span class="text-muted">-</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-receipt fa-5x text-muted mb-4"></i>
+            <h4 class="text-muted">No orders found</h4>
+            {% if current_user.role == 'consumer' %}
+                <p class="text-muted">You haven't placed any orders yet. Start shopping!</p>
+                <a href="{{ url_for('products.marketplace') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-store me-2"></i>Browse Marketplace
+                </a>
+            {% elif current_user.role == 'farmer' %}
+                <p class="text-muted">No orders for your products yet. Make sure your products are listed!</p>
+                <a href="{{ url_for('products.add_product') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus me-2"></i>Add Products
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

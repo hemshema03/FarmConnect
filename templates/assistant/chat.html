@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}AI Farming Assistant - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-robot me-2"></i>AI Farming Assistant
+                    </h4>
+                    <p class="mb-0 opacity-75">Get expert advice on farming, crops, and agricultural practices</p>
+                </div>
+                
+                <div class="card-body" style="height: 500px; overflow-y: auto;" id="chatContainer">
+                    <!-- Welcome Message -->
+                    <div class="mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="bg-light rounded p-3">
+                                    <h6 class="mb-2">Welcome to the FarmConnect AI Assistant! 🌱</h6>
+                                    <p class="mb-1">I'm here to help you with farming advice and agricultural guidance.</p>
+                                    <p class="mb-0 small text-muted">
+                                        Ask me about crops, soil health, pest control, irrigation, equipment, or any farming topic!
+                                    </p>
+                                </div>
+                                <small class="text-muted">AI Assistant</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-footer">
+                    <form id="chatForm">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="userQuery" 
+                                   placeholder="Ask me about farming, crops, pest control, etc..." required>
+                            <button type="submit" class="btn btn-success" id="sendBtn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Quick Questions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb text-warning me-2"></i>Quick Questions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-success btn-sm w-100 quick-question" 
+                                    data-question="How to improve soil health?">
+                                <i class="fas fa-leaf me-1"></i>Soil Health
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-success btn-sm w-100 quick-question" 
+                                    data-question="Best pest control methods?">
+                                <i class="fas fa-bug me-1"></i>Pest Control
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-success btn-sm w-100 quick-question" 
+                                    data-question="When to plant tomatoes?">
+                                <i class="fas fa-seedling me-1"></i>Crop Timing
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-success btn-sm w-100 quick-question" 
+                                    data-question="Water management techniques?">
+                                <i class="fas fa-tint me-1"></i>Irrigation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+const chatContainer = document.getElementById('chatContainer');
+const chatForm = document.getElementById('chatForm');
+const userQueryInput = document.getElementById('userQuery');
+const sendBtn = document.getElementById('sendBtn');
+const quickQuestions = document.querySelectorAll('.quick-question');
+
+// Add user message to chat
+function addUserMessage(message) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'mb-3';
+    messageDiv.innerHTML = `
+        <div class="d-flex align-items-start justify-content-end">
+            <div class="flex-grow-1 text-end">
+                <div class="bg-success text-white rounded p-3 d-inline-block" style="max-width: 80%;">
+                    ${message}
+                </div>
+                <div><small class="text-muted">You</small></div>
+            </div>
+            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center ms-3" 
+                 style="width: 40px; height: 40px;">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+    `;
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+// Add assistant message to chat
+function addAssistantMessage(message) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'mb-3';
+    messageDiv.innerHTML = `
+        <div class="d-flex align-items-start">
+            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 40px; height: 40px;">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="bg-light rounded p-3">
+                    ${message}
+                </div>
+                <small class="text-muted">AI Assistant</small>
+            </div>
+        </div>
+    `;
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+// Add loading message
+function addLoadingMessage() {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'mb-3';
+    messageDiv.id = 'loadingMessage';
+    messageDiv.innerHTML = `
+        <div class="d-flex align-items-start">
+            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 40px; height: 40px;">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="bg-light rounded p-3">
+                    <i class="fas fa-spinner fa-spin me-2"></i>Thinking...
+                </div>
+                <small class="text-muted">AI Assistant</small>
+            </div>
+        </div>
+    `;
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+// Remove loading message
+function removeLoadingMessage() {
+    const loadingMessage = document.getElementById('loadingMessage');
+    if (loadingMessage) {
+        loadingMessage.remove();
+    }
+}
+
+// Send question to assistant
+async function askAssistant(question) {
+    try {
+        sendBtn.disabled = true;
+        addUserMessage(question);
+        addLoadingMessage();
+        
+        const response = await fetch('{{ url_for("assistant.ask") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `query=${encodeURIComponent(question)}`
+        });
+        
+        const data = await response.json();
+        removeLoadingMessage();
+        
+        if (data.error) {
+            addAssistantMessage(`<span class="text-danger">${data.error}</span>`);
+        } else {
+            addAssistantMessage(data.response);
+        }
+    } catch (error) {
+        removeLoadingMessage();
+        addAssistantMessage('<span class="text-danger">Sorry, I encountered an error. Please try again.</span>');
+    } finally {
+        sendBtn.disabled = false;
+    }
+}
+
+// Handle form submission
+chatForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const query = userQueryInput.value.trim();
+    if (query) {
+        askAssistant(query);
+        userQueryInput.value = '';
+    }
+});
+
+// Handle quick questions
+quickQuestions.forEach(button => {
+    button.addEventListener('click', function() {
+        const question = this.dataset.question;
+        userQueryInput.value = question;
+        askAssistant(question);
+        userQueryInput.value = '';
+    });
+});
+
+// Auto-focus input
+userQueryInput.focus();
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('products.marketplace') }}">Marketplace</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row g-4">
+        <!-- Product Image -->
+        <div class="col-lg-6">
+            {% if product.image_path %}
+                <img src="{{ url_for('static', filename=product.image_path) }}" 
+                     class="img-fluid rounded shadow" alt="{{ product.name }}"
+                     style="width: 100%; max-height: 500px; object-fit: cover;">
+            {% else %}
+                <div class="bg-light rounded shadow d-flex align-items-center justify-content-center" 
+                     style="height: 400px;">
+                    <i class="fas fa-seedling fa-5x text-muted"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Product Details -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h1 class="fw-bold mb-3">{{ product.name }}</h1>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="h3 text-success mb-0 me-3">₹{{ "%.2f"|format(product.price) }}</span>
+                        <span class="badge bg-success">Fresh</span>
+                    </div>
+                    
+                    <!-- Farmer Info -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body py-3">
+                            <h6 class="card-title mb-1">
+                                <i class="fas fa-user-tie text-success me-2"></i>Farmer Information
+                            </h6>
+                            <p class="card-text mb-0">
+                                <strong>{{ product.farmer.name }}</strong><br>
+                                <small class="text-muted">
+                                    <i class="fas fa-envelope me-1"></i>{{ product.farmer.email }}
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    {% if product.description %}
+                        <div class="mb-4">
+                            <h6>Description</h6>
+                            <p class="text-muted">{{ product.description }}</p>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Add to Cart Section -->
+                    {% if current_user.is_authenticated and current_user.role == 'consumer' %}
+                        <div class="card border-success">
+                            <div class="card-body">
+                                <form method="POST" action="{{ url_for('orders.add_to_cart', product_id=product.id) }}">
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-md-4">
+                                            <label for="quantity" class="form-label">Quantity</label>
+                                            <input type="number" class="form-control" id="quantity" 
+                                                   name="quantity" value="1" min="1" max="50">
+                                        </div>
+                                        <div class="col-md-8">
+                                            <button type="submit" class="btn btn-success btn-lg w-100">
+                                                <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    {% elif current_user.is_authenticated and current_user.role == 'farmer' %}
+                        {% if product.farmer_id == current_user.id %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                This is your product. You can edit it from your dashboard.
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Only consumers can purchase products.
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="card border-warning">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Want to buy this product?</h6>
+                                <p class="card-text text-muted">Please log in as a consumer to add items to cart.</p>
+                                <a href="{{ url_for('auth.login') }}" class="btn btn-success">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </a>
+                                <a href="{{ url_for('auth.register') }}?role=consumer" class="btn btn-outline-success">
+                                    <i class="fas fa-user-plus me-2"></i>Register as Consumer
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Product Meta -->
+                    <div class="mt-4 pt-4 border-top">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            Listed on {{ product.created_at.strftime('%B %d, %Y') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Products Section -->
+    <div class="mt-5">
+        <h4 class="fw-bold mb-4">More from {{ product.farmer.name }}</h4>
+        <div class="row g-4">
+            {% for related_product in product.farmer.products[:3] %}
+                {% if related_product.id != product.id and related_product.is_active %}
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            {% if related_product.image_path %}
+                                <img src="{{ url_for('static', filename=related_product.image_path) }}" 
+                                     class="card-img-top" style="height: 200px; object-fit: cover;"
+                                     alt="{{ related_product.name }}">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                     style="height: 200px;">
+                                    <i class="fas fa-seedling fa-3x text-muted"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="card-body">
+                                <h6 class="card-title">{{ related_product.name }}</h6>
+                                <p class="text-success fw-bold">₹{{ "%.2f"|format(related_product.price) }}</p>
+                                <a href="{{ url_for('products.product_detail', product_id=related_product.id) }}" 
+                                   class="btn btn-outline-success btn-sm">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Consumer Dashboard - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="fas fa-shopping-cart text-success me-2"></i>Consumer Dashboard
+            </h2>
+            <p class="text-muted mb-0">Welcome back, {{ current_user.name }}!</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-store fa-3x text-success mb-3"></i>
+                    <h6 class="card-title">Browse Products</h6>
+                    <p class="card-text small text-muted">Find fresh produce from local farmers</p>
+                    <a href="{{ url_for('products.marketplace') }}" class="btn btn-success btn-sm">
+                        Browse Now
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-tractor fa-3x text-info mb-3"></i>
+                    <h6 class="card-title">Rent Equipment</h6>
+                    <p class="card-text small text-muted">Access farming machinery when needed</p>
+                    <a href="{{ url_for('rentals.equipment') }}" class="btn btn-info btn-sm">
+                        View Equipment
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-shopping-basket fa-3x text-warning mb-3"></i>
+                    <h6 class="card-title">My Cart</h6>
+                    <p class="card-text small text-muted">Review items before checkout</p>
+                    <a href="{{ url_for('orders.cart') }}" class="btn btn-warning btn-sm">
+                        View Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-robot fa-3x text-secondary mb-3"></i>
+                    <h6 class="card-title">AI Assistant</h6>
+                    <p class="card-text small text-muted">Get farming advice and tips</p>
+                    <a href="{{ url_for('assistant.chat') }}" class="btn btn-secondary btn-sm">
+                        Ask Assistant
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-1">{{ current_user.orders|length }}</h4>
+                            <p class="mb-0">Total Orders</p>
+                        </div>
+                        <i class="fas fa-box fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-1">{{ current_user.rental_bookings|length }}</h4>
+                            <p class="mb-0">Equipment Rentals</p>
+                        </div>
+                        <i class="fas fa-calendar fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-1">{{ current_user.orders|selectattr('status', 'equalto', 'delivered')|list|length }}</h4>
+                            <p class="mb-0">Completed Orders</p>
+                        </div>
+                        <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-1">₹{{ "%.0f"|format(current_user.orders|selectattr('payment_status', 'equalto', 'paid')|map(attribute='total_price')|sum) }}</h4>
+                            <p class="mb-0">Total Spent</p>
+                        </div>
+                        <i class="fas fa-rupee-sign fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Orders -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Orders</h5>
+                    <a href="{{ url_for('orders.order_history') }}" class="btn btn-outline-success btn-sm">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% set recent_orders = current_user.orders|sort(attribute='created_at', reverse=true)[:5] %}
+                    {% if recent_orders %}
+                        {% for order in recent_orders %}
+                            <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+                                <div class="d-flex align-items-center">
+                                    {% if order.product.image_path %}
+                                        <img src="{{ url_for('static', filename=order.product.image_path) }}" 
+                                             class="rounded me-3" style="width: 40px; height: 40px; object-fit: cover;"
+                                             alt="{{ order.product.name }}">
+                                    {% else %}
+                                        <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                             style="width: 40px; height: 40px;">
+                                            <i class="fas fa-seedling text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <h6 class="mb-0">{{ order.product.name }}</h6>
+                                        <small class="text-muted">Qty: {{ order.quantity }} • ₹{{ "%.2f"|format(order.total_price) }}</small>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    {% if order.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% elif order.status == 'confirmed' %}
+                                        <span class="badge bg-info">Confirmed</span>
+                                    {% elif order.status == 'delivered' %}
+                                        <span class="badge bg-success">Delivered</span>
+                                    {% elif order.status == 'cancelled' %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-box fa-3x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No orders yet</p>
+                            <a href="{{ url_for('products.marketplace') }}" class="btn btn-success btn-sm mt-2">
+                                Start Shopping
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Rentals -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Rentals</h5>
+                    <a href="{{ url_for('orders.rental_history') }}" class="btn btn-outline-info btn-sm">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% set recent_bookings = current_user.rental_bookings|sort(attribute='created_at', reverse=true)[:5] %}
+                    {% if recent_bookings %}
+                        {% for booking in recent_bookings %}
+                            <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+                                <div class="d-flex align-items-center">
+                                    {% if booking.rental.image_path %}
+                                        <img src="{{ url_for('static', filename=booking.rental.image_path) }}" 
+                                             class="rounded me-3" style="width: 40px; height: 40px; object-fit: cover;"
+                                             alt="{{ booking.rental.machine_name }}">
+                                    {% else %}
+                                        <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                             style="width: 40px; height: 40px;">
+                                            <i class="fas fa-tractor text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <h6 class="mb-0">{{ booking.rental.machine_name }}</h6>
+                                        <small class="text-muted">{{ (booking.end_date - booking.start_date).days }} days • ₹{{ "%.2f"|format(booking.total_price) }}</small>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    {% if booking.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% elif booking.status == 'confirmed' %}
+                                        <span class="badge bg-info">Confirmed</span>
+                                    {% elif booking.status == 'ongoing' %}
+                                        <span class="badge bg-primary">Ongoing</span>
+                                    {% elif booking.status == 'completed' %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% elif booking.status == 'cancelled' %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-tractor fa-3x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No rentals yet</p>
+                            <a href="{{ url_for('rentals.equipment') }}" class="btn btn-info btn-sm mt-2">
+                                Browse Equipment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommended Section -->
+    <div class="row g-4 mt-3">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-star text-warning me-2"></i>Featured Products
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Fresh picks from our top-rated farmers</p>
+                    <a href="{{ url_for('products.marketplace') }}" class="btn btn-success">
+                        <i class="fas fa-store me-2"></i>Explore Products
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-question-circle text-info me-2"></i>Need Help?
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Get expert advice from our AI farming assistant</p>
+                    <a href="{{ url_for('assistant.chat') }}" class="btn btn-info">
+                        <i class="fas fa-robot me-2"></i>Ask Assistant
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tips Section -->
+    <div class="row g-4 mt-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb text-warning me-2"></i>Shopping Tips
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="d-flex">
+                                <i class="fas fa-leaf text-success me-2 mt-1"></i>
+                                <div>
+                                    <h6>Fresh & Local</h6>
+                                    <small class="text-muted">Buy directly from local farmers for the freshest produce</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex">
+                                <i class="fas fa-calendar text-info me-2 mt-1"></i>
+                                <div>
+                                    <h6>Plan Ahead</h6>
+                                    <small class="text-muted">Book equipment rentals in advance for better availability</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex">
+                                <i class="fas fa-star text-warning me-2 mt-1"></i>
+                                <div>
+                                    <h6>Support Farmers</h6>
+                                    <small class="text-muted">Leave reviews and feedback to help our farming community</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

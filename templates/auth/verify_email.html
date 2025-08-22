@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Email Verification - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body text-center p-5">
+                    <i class="fas fa-envelope-open-text text-success fa-4x mb-4"></i>
+                    <h3 class="fw-bold mb-3">Email Verification</h3>
+                    
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                {% if category == 'success' %}
+                                    <div class="alert alert-success">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        {{ message }}
+                                    </div>
+                                    <p class="text-muted mb-4">
+                                        Your email has been successfully verified. You can now log in to your FarmConnect account.
+                                    </p>
+                                    <a href="{{ url_for('auth.login') }}" class="btn btn-success btn-lg">
+                                        <i class="fas fa-sign-in-alt me-2"></i>Go to Login
+                                    </a>
+                                {% else %}
+                                    <div class="alert alert-danger">
+                                        <i class="fas fa-times-circle me-2"></i>
+                                        {{ message }}
+                                    </div>
+                                    <p class="text-muted mb-4">
+                                        The verification link may be invalid or expired. Please try registering again or contact support.
+                                    </p>
+                                    <div class="d-grid gap-2">
+                                        <a href="{{ url_for('auth.register') }}" class="btn btn-success">
+                                            <i class="fas fa-user-plus me-2"></i>Register Again
+                                        </a>
+                                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary">
+                                            <i class="fas fa-sign-in-alt me-2"></i>Back to Login
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted mb-4">
+                                Please check your email for a verification link. Click the link to verify your account.
+                            </p>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Login
+                            </a>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

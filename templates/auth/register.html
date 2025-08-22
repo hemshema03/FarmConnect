@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Register - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-user-plus text-success fa-3x mb-3"></i>
+                        <h3 class="fw-bold">Join FarmConnect</h3>
+                        <p class="text-muted">Create your account to get started</p>
+                    </div>
+                    
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-envelope"></i>
+                                </span>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" class="form-control" id="password" name="password" required minlength="6">
+                            </div>
+                            <div class="form-text">Minimum 6 characters</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Account Type</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="role" id="consumer" value="consumer" checked>
+                                    <label class="btn btn-outline-success w-100" for="consumer">
+                                        <i class="fas fa-shopping-cart d-block mb-1"></i>
+                                        Consumer
+                                    </label>
+                                </div>
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="role" id="farmer" value="farmer">
+                                    <label class="btn btn-outline-success w-100" for="farmer">
+                                        <i class="fas fa-seedling d-block mb-1"></i>
+                                        Farmer
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-text">
+                                <small class="text-warning">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Farmer accounts require admin approval before listing products.
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100 mb-3">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </button>
+                    </form>
+                    
+                    <div class="text-center">
+                        <p class="mb-0">Already have an account? 
+                            <a href="{{ url_for('auth.login') }}" class="text-success">Sign in here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Account Type Info -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">Account Types</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex">
+                                <i class="fas fa-shopping-cart text-success me-2 mt-1"></i>
+                                <div>
+                                    <strong>Consumer</strong>
+                                    <small class="d-block text-muted">
+                                        Buy fresh produce, rent equipment, instant approval
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex">
+                                <i class="fas fa-seedling text-success me-2 mt-1"></i>
+                                <div>
+                                    <strong>Farmer</strong>
+                                    <small class="d-block text-muted">
+                                        Sell products, rent equipment, requires approval
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+// Auto-select role based on URL parameter
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const role = urlParams.get('role');
+    
+    if (role === 'farmer') {
+        document.getElementById('farmer').checked = true;
+    } else if (role === 'consumer') {
+        document.getElementById('consumer').checked = true;
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

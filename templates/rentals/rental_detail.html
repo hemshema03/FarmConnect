@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}{{ rental.machine_name }} - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('rentals.equipment') }}">Equipment Rental</a></li>
+            <li class="breadcrumb-item active">{{ rental.machine_name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row g-4">
+        <!-- Equipment Image -->
+        <div class="col-lg-6">
+            {% if rental.image_path %}
+                <img src="{{ url_for('static', filename=rental.image_path) }}" 
+                     class="img-fluid rounded shadow" alt="{{ rental.machine_name }}"
+                     style="width: 100%; max-height: 500px; object-fit: cover;">
+            {% else %}
+                <div class="bg-light rounded shadow d-flex align-items-center justify-content-center" 
+                     style="height: 400px;">
+                    <i class="fas fa-tractor fa-5x text-muted"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Equipment Details -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h1 class="fw-bold mb-3">{{ rental.machine_name }}</h1>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="h3 text-success mb-0 me-3">₹{{ "%.2f"|format(rental.price_per_day) }}/day</span>
+                        {% if rental.availability %}
+                            <span class="badge bg-success">Available</span>
+                        {% else %}
+                            <span class="badge bg-warning">Not Available</span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Owner Info -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body py-3">
+                            <h6 class="card-title mb-1">
+                                <i class="fas fa-user-tie text-success me-2"></i>Equipment Owner
+                            </h6>
+                            <p class="card-text mb-0">
+                                <strong>{{ rental.farmer.name }}</strong><br>
+                                <small class="text-muted">
+                                    <i class="fas fa-envelope me-1"></i>{{ rental.farmer.email }}
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    {% if rental.description %}
+                        <div class="mb-4">
+                            <h6>Description</h6>
+                            <p class="text-muted">{{ rental.description }}</p>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Booking Section -->
+                    {% if current_user.is_authenticated and current_user.role == 'consumer' and rental.availability %}
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">Book Equipment</h6>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST" action="{{ url_for('rentals.book_rental', rental_id=rental.id) }}">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="start_date" class="form-label">Start Date</label>
+                                            <input type="date" class="form-control" id="start_date" 
+                                                   name="start_date" required min="{{ today }}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="end_date" class="form-label">End Date</label>
+                                            <input type="date" class="form-control" id="end_date" 
+                                                   name="end_date" required min="{{ today }}">
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="alert alert-info">
+                                                <h6 class="alert-heading">
+                                                    <i class="fas fa-calculator me-2"></i>Price Calculator
+                                                </h6>
+                                                <p class="mb-0">
+                                                    Duration: <span id="duration">0</span> days<br>
+                                                    Total Cost: ₹<span id="total_cost">0.00</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-success btn-lg w-100" id="book_btn" disabled>
+                                                <i class="fas fa-calendar-check me-2"></i>Book Equipment
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    {% elif current_user.is_authenticated and current_user.role == 'farmer' %}
+                        {% if rental.farmer_id == current_user.id %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                This is your equipment. You can manage bookings from your dashboard.
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Only consumers can book equipment.
+                            </div>
+                        {% endif %}
+                    {% elif not rental.availability %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            This equipment is currently not available for booking.
+                        </div>
+                    {% else %}
+                        <div class="card border-warning">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Want to rent this equipment?</h6>
+                                <p class="card-text text-muted">Please log in as a consumer to book equipment.</p>
+                                <a href="{{ url_for('auth.login') }}" class="btn btn-success">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </a>
+                                <a href="{{ url_for('auth.register') }}?role=consumer" class="btn btn-outline-success">
+                                    <i class="fas fa-user-plus me-2"></i>Register as Consumer
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Equipment Meta -->
+                    <div class="mt-4 pt-4 border-top">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            Listed on {{ rental.created_at.strftime('%B %d, %Y') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    const durationSpan = document.getElementById('duration');
+    const totalCostSpan = document.getElementById('total_cost');
+    const bookBtn = document.getElementById('book_btn');
+    const pricePerDay = {{ rental.price_per_day }};
+
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    if (startDateInput) {
+        startDateInput.min = today;
+    }
+    if (endDateInput) {
+        endDateInput.min = today;
+    }
+
+    function calculateCost() {
+        const startDate = new Date(startDateInput.value);
+        const endDate = new Date(endDateInput.value);
+        
+        if (startDate && endDate && endDate > startDate) {
+            const diffTime = Math.abs(endDate - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const totalCost = diffDays * pricePerDay;
+            
+            durationSpan.textContent = diffDays;
+            totalCostSpan.textContent = totalCost.toFixed(2);
+            bookBtn.disabled = false;
+        } else {
+            durationSpan.textContent = '0';
+            totalCostSpan.textContent = '0.00';
+            bookBtn.disabled = true;
+        }
+    }
+
+    if (startDateInput && endDateInput) {
+        startDateInput.addEventListener('change', function() {
+            endDateInput.min = this.value;
+            calculateCost();
+        });
+
+        endDateInput.addEventListener('change', calculateCost);
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}
