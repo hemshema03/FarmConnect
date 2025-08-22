@@ -79,7 +79,7 @@ def create_app():
     app.register_blueprint(assistant_bp)
     
     # Main routes
-    from flask import render_template
+    from flask import render_template, redirect, url_for
     from flask_login import current_user
     
     @app.route('/')
