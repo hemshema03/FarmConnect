@@ -165,3 +165,17 @@ def delete_product(product_id):
     
     flash('Product deleted successfully!', 'success')
     return redirect(url_for('products.my_products'))
+from flask import jsonify, request
+
+
+@products_bp.route("/search_products")
+def search_products():
+    query = request.args.get("query", "").strip()
+    if not query:
+        return jsonify([])
+
+    products = Product.query.filter(Product.name.ilike(f"%{query}%")).limit(5).all()
+    return jsonify([
+        {"id": p.id, "name": p.name, "price": float(p.price)}
+        for p in products
+    ])

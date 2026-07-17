@@ -25,7 +25,7 @@ def equipment():
 def add_rental():
     if current_user.role != 'farmer':
         flash('Only farmers can add equipment for rent.', 'error')
-        return redirect(url_for('rentals.equipment'))
+        return redirect(url_for('rentals.my_equipment'))
     
     if request.method == 'POST':
         machine_name = request.form.get('machine_name')
@@ -218,3 +218,59 @@ def update_booking_status(booking_id):
     
     flash(f'Booking status updated to {new_status}!', 'success')
     return redirect(url_for('rentals.my_bookings'))
+
+
+@rentals_bp.route('/edit/<int:rental_id>', methods=['GET', 'POST'])
+@login_required
+def edit_rental(rental_id):
+    rental = Rental.query.get_or_404(rental_id)
+
+    # only the farmer who owns it can edit
+    if rental.farmer_id != current_user.id:
+        flash('You are not authorized to edit this equipment.', 'error')
+        return redirect(url_for('rentals.my_equipment'))
+
+    if request.method == 'POST':
+        rental.machine_name = request.form.get('machine_name')
+        rental.description = request.form.get('description')
+        price_per_day = request.form.get('price_per_day')
+
+        try:
+            rental.price_per_day = float(price_per_day)
+        except ValueError:
+            flash('Invalid price.', 'error')
+            return render_template('rentals/edit_rental.html', rental=rental)
+
+        # Handle optional new image
+        if 'image' in request.files:
+            file = request.files['image']
+            if file and file.filename and allowed_file(file.filename):
+                filename = secure_filename(file.filename)
+                import time
+                filename = f"{int(time.time())}_{filename}"
+
+                upload_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+                os.makedirs(os.path.dirname(upload_path), exist_ok=True)
+                file.save(upload_path)
+                resize_image(upload_path, (800, 600))
+                rental.image_path = f"uploads/{filename}"
+
+        db.session.commit()
+        flash('Equipment updated successfully!', 'success')
+        return redirect(url_for('rentals.my_equipment'))
+
+    return render_template('rentals/edit_rental.html', rental=rental)
+
+
+@rentals_bp.route("/search_rentals")
+def search_rentals():
+    query = request.args.get("query", "").strip()
+    if not query:
+        return jsonify([])
+
+    rentals = Rental.query.filter(Rental.machine_name.ilike(f"%{query}%")).limit(5).all()
+    return jsonify([
+        {"id": r.id, "machine_name": r.machine_name, "price_per_day": float(r.price_per_day)}
+        for r in rentals
+    ])
+
